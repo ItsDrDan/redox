@@ -38,6 +38,7 @@ html.dd-embedded .topbar{position:relative}
 .eyebrow{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .intro h1{margin:2px 0 2px;font-size:clamp(1.6rem,3.6vw,2.3rem);line-height:1.1;font-weight:600}.intro h1 .ox{color:#d0503f}.intro h1 .red{color:#2f7fb8}
 .lede{margin:0;color:var(--muted)}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}.howto-row>.howto-d{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:48px}
 .howto-d{margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md)}
 .howto-d>summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:46px}.howto-d>summary::-webkit-details-marker{display:none}.howto-d>summary::after{content:'▾';margin-left:auto;color:var(--faint)}.howto-d[open]>summary::after{transform:rotate(180deg)}
 .howto-d ol{margin:0;padding:0 18px 14px 36px;line-height:1.55}.howto-d li{margin:4px 0}
@@ -210,6 +211,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/track.js" defer></script>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v1.js"></script><!-- shared number reading (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -230,7 +232,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 
 <div class="wrap">
  <section class="intro"><img class="intro-logo" src="assets/mascot/leo-idle.webp" width="104" height="104" alt="Leo the lion, the LEO Goes GER! mascot"><div><p class="eyebrow" id="eyebrow">CHEM 1A</p><h1><span class="ox">Oxidation</span> &amp; <span class="red">Reduction</span></h1><p class="lede">Loss of Electrons = Oxidation, Gain of Electrons = Reduction. Pick a mode, answer, then press Check.</p></div></section>
- <details class="howto-d" id="howTo"><summary><span data-icon="map" aria-hidden="true"></span>How to play</summary>
+ <div class="howto-row"><details class="howto-d" id="howTo"><summary><span data-icon="map" aria-hidden="true"></span>How to play</summary>
   <ol>
    <li><b>Pick your course</b> at the top, then a mode. Mixed practice shuffles every mode in your course.</li>
    <li><b>Type signed oxidation numbers</b> like +2, −1 or 0. Fractions such as −8/3 work too. Enter every coefficient, including 1.</li>
@@ -239,7 +241,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <li><b>Rules</b> (top right) opens the rules for the mode you are in. Videos are at the bottom of the page.</li>
    <li><b>Skill Check Prep</b> gives 10 mixed questions from your course, then a study plan.</li>
   </ol>
- </details>
+ </details><div id="tourSlot"></div></div>
  <section class="chooser" aria-labelledby="pickTitle">
   <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice?</h2>
   <nav class="tiles" id="modeGrid" aria-label="Choose a study mode"></nav>
@@ -1016,7 +1018,19 @@ function init(){/* top bar and play header keep the original Leo-with-sign pictu
  if(!c)c='1A';
  bind();paintIcons();setCourse(c);renderJourney();if(window.parent!==window)document.body.classList.add('canvas-embedded')
  /* deep link: ?mode=<id> opens that mode card if this course has it (cells is CHEM 1B only); &bench=1 keeps Galvanic Cells on the Cell Bench */
- try{const p=new URLSearchParams(location.search),m=(p.get('mode')||'').toLowerCase();if(m&&courseModes().some(x=>x.id===m)){if(m==='cells'&&p.get('bench')==='1')cbForce=true;chooseMode(m)}}catch(e){}}
+ try{const p=new URLSearchParams(location.search),m=(p.get('mode')||'').toLowerCase();if(m&&courseModes().some(x=>x.id===m)){if(m==='cells'&&p.get('bench')==='1')cbForce=true;chooseMode(m)}}catch(e){}
+ /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= / ?bench= deep link (textbook boxes, Demo Library); 🧭 Tour replays it.
+    Steps are picked when the tour starts, so only the parts on screen now are counted. */
+ const TOUR=[
+  ['#course','Pick your course first: <b>CHEM 3A</b>, <b>CHEM 1A</b>, or <b>CHEM 1B</b>. It sets which modes you get.'],
+  ['#rulesBtn','<b>Rules</b> (the book button at the top) opens the rules for the mode you are in.'],
+  ['#modeGrid','Pick a mode. New? Start with <b>Oxidation Numbers</b>. <b>Mixed practice</b> shuffles every mode.'],
+  ['#skillCard','<b>Skill Check Prep</b>: 10 mixed questions from your course, then a study plan.'],
+  ['#modeDirections','This line says what to do on the question you are on. Read it first.'],
+  ['#play .actions','Press <b>Check</b> when you are ready. <b>Hint</b> gives a nudge. <b>Show answer</b> reveals it, but that question earns no point.'],
+  ['#videoSection','<b>Learn with Dr. Dan</b>: short videos for the mode you are in. Tap to open.']];
+ if(window.ddTour)ddTour.init({id:'redox',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted&&!journey.bestQuiz&&!Object.keys(journey.modes||{}).length,auto:()=>{const p=new URLSearchParams(location.search);return !p.get('mode')&&!p.get('bench')},steps:()=>TOUR.filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
 $('questionArea').addEventListener('click',cbClick);
