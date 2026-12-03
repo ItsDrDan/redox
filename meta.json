@@ -46,5 +46,16 @@
     "CHEM 3A": "Oxidation numbers (single atoms and full oxidation-state charts), identify what is oxidized and reduced plus the oxidizing and reducing agents, and REDOX Concepts (LEO goes GER, agents, batteries, corrosion). No activity series, no balancing, no galvanic cells.",
     "CHEM 1A": "Everything in CHEM 3A plus the Activity Series (CHEM 1A only), the half-reaction method, and balancing in acidic and basic solution.",
     "CHEM 1B": "Oxidation numbers and REDOX roles as review, half-reactions, balancing in acidic and basic solution, and Galvanic Cells (CHEM 1B only): anode/cathode, E°cell = E°cathode − E°anode, ΔG° = −nFE°, K, the Nernst equation, cell notation and electron flow."
-  }
+  },
+  "provides": [
+    {
+      "what": "Galvanic Cell Bench",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Cell Bench\")"
+    },
+    {
+      "what": "Half-reaction balancing one step at a time",
+      "where": "index.html"
+    }
+  ]
 }
