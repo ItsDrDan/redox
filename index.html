@@ -111,6 +111,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled input,fieldse
 .cell-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
 .datasheet{margin:10px 0 0;padding:9px 12px;border:1px dashed #b8bfe6;border-radius:12px;background:#f7f8ff;font-size:.95rem}.datasheet b{color:var(--accent-d)}
 .actions{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px;margin-top:14px}
+.chooser>.dd-group:first-child{margin-top:4px}.actions:not(:has(.btn:not([hidden]))){display:none}.next-row:not(:has(.btn:not(.hidden))){display:none}
 .next-row{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}.next-row .btn.primary{min-width:220px;min-height:54px;font-size:1.06rem}
 .feedback{margin-top:12px;padding:12px 15px;border-radius:var(--r-md);display:none;font-size:1.02rem;line-height:1.5}
 .feedback.good{display:block;border:1px solid var(--mint-line);background:var(--mint);color:var(--mint-ink)}
@@ -178,7 +179,7 @@ dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;wi
 
 @media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
- .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:64px}.tb-btn .lbl{display:none}
+ .tb{gap:8px;padding:8px 10px}.tb-brand{font-size:1rem}.tb-brand img{width:34px;height:34px}.tb-xp{min-width:0}.tb-xp .xpbar{width:64px}.tb-btn{flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;font-size:11px;line-height:1}.tb-btn .lbl{display:block} /* top-bar icons say what they are (button standard 2026-12-08) */
  .topbar{position:relative}.seg{order:5;width:100%}.seg button{flex:1;padding:8px 6px}
  .wrap{padding:10px 10px 40px}.intro{gap:10px}.intro-logo{width:64px;height:64px}.intro h1{font-size:1.5rem}.lede{font-size:.95rem}
  .tile{min-height:58px;padding:8px 9px;gap:0 8px;grid-template-areas:"i n" "i s"}.tile .ti{width:38px;height:38px;border-radius:11px}.tile .ti svg{width:22px;height:22px}.tile b{font-size:.98rem}.tile small{font-size:.76rem}
@@ -234,24 +235,27 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 
 <div class="wrap">
  <section class="intro"><img class="intro-logo" src="assets/mascot/leo-idle.webp" width="104" height="104" alt="Leo the lion, the LEO Goes GER! mascot"><div><p class="eyebrow" id="eyebrow">CHEM 1A</p><h1><span class="ox">Oxidation</span> &amp; <span class="red">Reduction</span></h1><p class="lede">Loss of Electrons = Oxidation, Gain of Electrons = Reduction. Pick a mode, answer, then press Check.</p></div></section>
- <div class="howto-row"><details class="howto-d" id="howTo"><summary><span data-icon="map" aria-hidden="true"></span>How to play</summary>
+ <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick your class and a mode</span></li><li><i>2</i><span>Type it, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+ <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips" id="howTo"><summary>More tips</summary><div>
   <ol>
    <li><b>Pick your course</b> at the top, then a mode. Mixed practice shuffles every mode in your course.</li>
    <li><b>Type signed oxidation numbers</b> like +2, −1 or 0. Fractions such as −8/3 work too. Enter every coefficient, including 1.</li>
    <li><b>Check</b> each answer or step. Correct steps lock in; press Continue for the next step. Wrong entries are marked so you can fix just those.</li>
-   <li><b>Hint</b> gives a nudge. <b>Show</b> reveals the answer or step, but the question then earns no point.</li>
+   <li><b>💡 Hint</b> gives a nudge. <b>👀 Show answer</b> (or <b>Show step</b>) fills in the answer or step, but the question then earns no point. Press Check to go on.</li>
+   <li>After the last step, <b>Next question →</b> shows up right under the explanation. <b>Skip ↻</b> (top) gives you a different question.</li>
    <li><b>Rules</b> (top right) opens the rules for the mode you are in. Videos are at the bottom of the page.</li>
    <li><b>Skill Check Prep</b> gives 10 mixed questions from your course, then a study plan.</li>
   </ol>
- </details><div id="tourSlot"></div></div>
+ </div></details></div>
  <section class="chooser" aria-labelledby="pickTitle">
-  <h2 class="pick-title" id="pickTitle"><span class="stepnum">1</span>What do you want to practice?</h2>
+  <h2 class="dd-group" id="pickTitle"><i>1</i>Practice <small>· pick a mode</small></h2>
   <nav class="tiles" id="modeGrid" aria-label="Choose a study mode"></nav>
+  <h2 class="dd-group"><i>2</i>Test yourself</h2>
   <button type="button" class="skill-card" id="skillCard"><img src="assets/menu/mode-skill.webp" width="52" height="52" alt="" aria-hidden="true"><span><b>Skill Check Prep</b><small id="skillBlurb">10 mixed questions from your course, then a study plan.</small></span><span class="go" data-icon="arrow" aria-hidden="true"></span></button>
  </section>
 
  <main class="panel" id="play">
-  <div class="play-head"><div class="play-left"><img data-lion alt=""><h2 class="play-title" id="modeTitle">Oxidation Numbers</h2></div><button type="button" class="btn" id="nextBtn">New question <span data-icon="loop" aria-hidden="true"></span></button></div>
+  <div class="play-head"><div class="play-left"><img data-lion alt=""><h2 class="play-title" id="modeTitle">Oxidation Numbers</h2></div><button type="button" class="btn dd-btn-quiet" id="nextBtn">Skip ↻</button></div>
   <section id="reportBox" class="example" hidden></section>
   <div id="playArea">
    <div class="tags"><span class="tag" id="courseTag"></span><span class="tag mixed" id="mixTag" hidden>Mixed practice</span><span class="tag quiz" id="quizTag" hidden></span></div>
@@ -260,10 +264,10 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <div id="oxFilter" class="practice-filter"><label for="oxStyle">Question type</label><select id="oxStyle"><option value="mixed">Mixed: single atoms + charts</option><option value="single">Single atoms</option><option value="chart">Oxidation-state charts</option></select></div>
    <div id="historyPreferences" class="history-preferences hidden"><label class="history-switch"><input id="autoExpandWork" type="checkbox" role="switch" checked><span class="switch-track" aria-hidden="true"></span><span>Auto-expand completed work</span></label></div>
    <section class="question" id="questionArea"></section>
-   <div class="actions"><button type="button" class="btn primary" id="checkBtn"><span data-icon="check" aria-hidden="true"></span><span class="lbl">Check</span></button><button type="button" class="btn" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn" id="showBtn"><span data-icon="eye" aria-hidden="true"></span><span class="lbl">Show answer</span></button></div>
+   <div class="actions"><button type="button" class="btn primary dd-btn" id="checkBtn"><span data-icon="check" aria-hidden="true"></span><span class="lbl">Check</span></button><button type="button" class="btn dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span>Hint</button><button type="button" class="btn dd-btn-soft dd-show" id="showBtn"><span data-icon="eye" aria-hidden="true"></span><span class="lbl">Show answer</span></button></div>
    <div class="leo-row"><img class="leo-mood" id="leoMood" src="assets/mascot/leo-idle.webp" width="64" height="64" alt="" aria-hidden="true"><div class="fb-col"><div class="hintbox" id="hintBox"></div>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div></div></div>
-   <div class="next-row"><button type="button" class="btn primary hidden" id="continueBtn">Continue to next step <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" class="btn primary hidden" id="advanceBtn">Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div class="next-row"><button type="button" class="btn primary dd-btn hidden" id="continueBtn">Continue to next step <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" class="btn primary dd-btn hidden" id="advanceBtn">Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
    <details class="activity-d hidden" id="activityWrap" open><summary><span data-icon="levels" aria-hidden="true"></span>Activity series chart</summary><section id="activityChart" class="activity-chart" aria-label="Activity series chart"></section></details>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
@@ -940,7 +944,9 @@ function startQuestion(){
  renderQuestion();updateStats();paintIcons()}
 let mixLast='';
 function pickMixMode(){const ids=courseModes().map(m=>m.id).filter(id=>id!==mixLast||courseModes().length<2);const id=ids[Math.floor(Math.random()*ids.length)];mixLast=id;return id}
-function renderQuestion(){clearFeedback();$('checkBtn').disabled=false;$('hintBtn').disabled=false;$('showBtn').disabled=false;$('continueBtn').classList.add('hidden');state.stageDone=false;const q=state.q;
+/* button standard (2026-12-08): Check, Hint and Show hide while Continue or Next question is the one filled button; they come back with the next step or question */
+function answerBtns(on){['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).hidden=!on)}
+function renderQuestion(){clearFeedback();answerBtns(true);$('checkBtn').disabled=false;$('hintBtn').disabled=false;$('showBtn').disabled=false;$('continueBtn').classList.add('hidden');state.stageDone=false;const q=state.q;
  $('modeDirections').textContent=DIRECTIONS[state.mode];
  const guided=!!state.stages.length;setPrimary(guided?'Check step':'Check','check');$('showBtn').querySelector('.lbl').textContent=guided?'Show step':'Show answer';
  $('progressLabel').textContent=guided?`Step ${state.stage+1} of ${state.stages.length}`:`Question ${state.indices[state.mode]+1} · ${q.chart?'Full chart':state.mode==='ox'?'Single atom':state.mode==='cells'?'Galvanic cell':state.mode==='concepts'?'REDOX concepts':'Activity series'}`;$('progressBar').style.width=guided?(state.stage/state.stages.length*100)+'%':(state.complete?'100%':'0%');
@@ -983,10 +989,10 @@ function finishQuestion(){if(state.complete)return;state.complete=true;ddLog(!st
  if(state.revealed){state.assisted++;state.streak=0;msg=ico('eye')+' Completed with a reveal, so no point this time. Review your work, then try the next one on your own.'}else{state.correct++;state.streak++;confetti();msg=ico('check')+' '+(state.mode==='roles'?'Complete! You found the oxidation states and REDOX roles.':state.stages.length?'Complete! Atoms and charge are conserved.':'Correct!')}
  const gain=awardXP();feedback('good',msg+` <span class="xp-pop">+${gain} XP</span>`);updateStats();
  if(state.quiz)state.quiz.results.push({mode:state.mode,ok:!state.missed&&!state.revealed});
- $('checkBtn').disabled=true;$('hintBtn').disabled=true;$('showBtn').disabled=true;$('progressBar').style.width='100%';if($('stepFields'))$('stepFields').disabled=true;renderHistory();
+ $('checkBtn').disabled=true;$('hintBtn').disabled=true;$('showBtn').disabled=true;answerBtns(false);$('progressBar').style.width='100%';if($('stepFields'))$('stepFields').disabled=true;renderHistory();
  const last=state.quiz&&state.quiz.i===state.quiz.plan.length-1;$('advanceBtn').innerHTML=(last?'See my results ':'Next question ')+ico('arrow');$('advanceBtn').classList.remove('hidden');try{if(!matchMedia('(pointer:coarse)').matches)$('advanceBtn').focus({preventScroll:true})}catch(e){}}
 function check(){if(state.complete){next();return}if(state.stageDone)return;const q=state.q;if(q.bench){cbCheck();return}
- if(state.stages.length){const st=state.stages[state.stage],results=checkFields(st.fields);if(results.every(x=>x.ok)){state.stageDone=true;updateOriginalDisplay();state.history.push({title:st.title,html:st.result,assisted:state.revealedStep||false});state.revealedStep=false;$('stepFields').disabled=true;$('checkBtn').disabled=true;$('showBtn').disabled=true;$('hintBtn').disabled=true;renderHistory();$('progressBar').style.width=((state.stage+1)/state.stages.length*100)+'%';if(state.stage===state.stages.length-1){finishQuestion()}else{feedback('good',ico('check')+' Step correct. Your work is locked in. Continue when you are ready.');$('continueBtn').classList.remove('hidden');try{if(!matchMedia('(pointer:coarse)').matches)$('continueBtn').focus({preventScroll:true})}catch(e){}}return}
+ if(state.stages.length){const st=state.stages[state.stage],results=checkFields(st.fields);if(results.every(x=>x.ok)){state.stageDone=true;updateOriginalDisplay();state.history.push({title:st.title,html:st.result,assisted:state.revealedStep||false});state.revealedStep=false;$('stepFields').disabled=true;$('checkBtn').disabled=true;$('showBtn').disabled=true;$('hintBtn').disabled=true;renderHistory();$('progressBar').style.width=((state.stage+1)/state.stages.length*100)+'%';if(state.stage===state.stages.length-1){finishQuestion()}else{feedback('good',ico('check')+' Step correct. Your work is locked in. Continue when you are ready.');answerBtns(false);$('continueBtn').classList.remove('hidden');try{if(!matchMedia('(pointer:coarse)').matches)$('continueBtn').focus({preventScroll:true})}catch(e){}}return}
   let diagnostic=st.diagnostic;if(st.equation&&st.coeffIds.every(id=>$(id).value.trim()&&numberValue($(id).value)>0)){const eq=eqFromInputs(st);if(eq){const c=conservation(eq);diagnostic=c.ok?'Atoms and charge balance. Now use the smallest whole-number coefficients and the correct cancellation amounts.':c.element==='charge'?`Charge is not balanced: left ${signed(c.left)}, right ${signed(c.right)}.`:`${c.element} atoms are not balanced: left ${c.left}, right ${c.right}.`}}
   miss(stageSlip(st,results),diagnostic+' Correct entries are marked.');return}
  if(state.mode==='ox'){const fs=q.chart?Object.entries(q.states).map(([el,n])=>field('chart-'+el,el,n,'signed')):[field('oxInput',q.target,Number(q.ans),'signed')];const results=checkFields(fs);
@@ -1052,9 +1058,11 @@ function init(){/* top bar and play header keep the original Leo-with-sign pictu
  const TOUR=[
   ['#course','Pick your class first: <b>CHEM 3A</b>, <b>CHEM 1A</b>, or <b>CHEM 1B</b>. It sets which modes you get.'],
   ['#rulesBtn','<b>Rules</b> (the book button at the top) opens the rules for the mode you are in.'],
-  ['#modeGrid','Pick a mode. New? Start with <b>Oxidation Numbers</b>. <b>Mixed practice</b> shuffles every mode.'],
-  ['#skillCard','<b>Skill Check Prep</b>: 10 mixed questions from your course, then a study plan.'],
-  ['#play .actions','Press <b>Check</b> when you are ready. <b>Hint</b> gives a nudge. <b>Show answer</b> reveals it, but that question earns no point.'],
+  ['.dd-tips','<b>More tips</b>: how to type signed numbers and how the step-by-step questions work.'],
+  ['#modeGrid','<b>Practice</b>: pick a mode. New? Start with <b>Oxidation Numbers</b>. <b>Mixed practice</b> shuffles every mode.'],
+  ['#skillCard','<b>Test yourself</b>: <b>Skill Check Prep</b> is 10 mixed questions from your course, then a study plan.'],
+  ['#nextBtn','Want a different question? Tap <b>Skip ↻</b>.'],
+  ['#play .actions','Press <b>Check</b> when you are ready. <b>Hint</b> gives a nudge. <b>Show answer</b> reveals it, but that question earns no point. When you finish, <b>Next question →</b> shows up right under the explanation.'],
   ['#videoSection','<b>Learn with Dr. Dan</b>: short videos for the mode you are in. Tap to open.']];
  if(window.ddTour)ddTour.init({id:'redox',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted&&!journey.bestQuiz&&!Object.keys(journey.modes||{}).length,auto:()=>{const p=new URLSearchParams(location.search);return !p.get('mode')&&!p.get('bench')},steps:()=>TOUR.filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }
