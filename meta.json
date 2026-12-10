@@ -43,7 +43,7 @@
     "CHEM 1B": "OpenStax Chemistry 2e Chapter 17: Electrochemistry"
   },
   "courseScope": {
-    "CHEM 3A": "Oxidation numbers (single atoms and full oxidation-state charts), taught by Dr. Dan's ranked rule list (follow the first rule that applies; no peroxide/hydride exceptions; LiAlH₄ left out), identify what is oxidized and reduced plus the oxidizing and reducing agents, REDOX Concepts (LEO goes GER, agents, batteries, corrosion), and a metals-only Activity Series (class list with Mn and Cr; Spontaneous / Not spontaneous). No balancing, no galvanic cells.",
+    "CHEM 3A": "Oxidation numbers (single atoms and full oxidation-state charts), taught by Dr. Dan's ranked rule list (follow the first rule that applies; no peroxide/hydride exceptions; whole-number states only: no averages, LiAlH₄, BrF₄⁻, VO₂⁺ or MnO₄²⁻), identify what is oxidized and reduced plus the oxidizing and reducing agents (combustion, combination and single displacement; no both-agents decompositions), simple Half-Reactions (single replacement and combination: oxidation states, roles, two half-reactions, equalize electrons and count the electrons transferred, add, put back spectator ions; no H₂O, H⁺ or OH⁻ balancing), REDOX Concepts (LEO goes GER, agents, anode/cathode, voltaic vs electrolytic cells, batteries, corrosion, sacrificial anodes, galvanizing; no salt bridge), and a metals-only Activity Series (class list with Mn and Cr; Spontaneous / Not spontaneous). No acidic/basic balancing, no galvanic-cell math.",
     "CHEM 1A": "Everything in CHEM 3A plus the full Activity Series (more metals and the halogens), the half-reaction method, and balancing in acidic and basic solution.",
     "CHEM 1B": "Oxidation numbers and REDOX roles as review, half-reactions, balancing in acidic and basic solution, and Galvanic Cells (CHEM 1B only): anode/cathode, E°cell = E°cathode − E°anode, ΔG° = −nFE°, K, the Nernst equation, cell notation and electron flow."
   },
@@ -56,6 +56,11 @@
     {
       "what": "Half-reaction balancing one step at a time",
       "where": "index.html"
+    },
+    {
+      "what": "CHEM 3A simple half-reactions (single replacement + combination): ions that change, two halves, electrons transferred, put back spectator ions",
+      "where": "index.html (HALF3A, buildHalf3A); tools/check-half3a.js",
+      "use": "Copy HALF3A + buildHalf3A; the check splits each overall equation into ions to prove the net ionic answer"
     }
   ]
 }
