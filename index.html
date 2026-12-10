@@ -302,7 +302,7 @@ const modes=[
  {id:'base',title:'Basic REDOX',short:'Finish with OH⁻',courses:['1A','1B'],icon:'flask'},
  {id:'cells',title:'Galvanic Cells',short:'E°cell, ΔG°, K, Nernst',courses:['1B'],icon:'battery'}
 ];
-/* Course scope: 3A = oxidation numbers, charts, roles, concepts, and a light activity series (the textbook's short metal list, Section 7.8; no halogens). 1A adds the full activity series and balancing.
+/* Course scope: 3A = oxidation numbers, charts, roles, concepts, and a light activity series (Dr. Dan's class metal list with Mn and Cr; no halogens). 1A adds the full activity series and balancing.
    1B reviews oxidation numbers/roles, balances in acid and base, and adds galvanic cells (1B only). */
 
 const oxQuestions = [
@@ -335,9 +335,9 @@ const oxQuestions = [
 
 const metalSeries = ["Li","Rb","K","Ba","Ca","Na","Mg","Al","Mn","Zn","Cr","Fe","Co","Ni","Sn","Pb","H₂","Cu","Ag","Hg","Pt","Au"];
 const halogenSeries = ["F₂","Cl₂","Br₂","I₂"];
-/* CHEM 3A uses the short series printed in the textbook (Section 7.8): metals and hydrogen only. */
-const metalSeries3A = ["Li","K","Ca","Na","Mg","Al","Zn","Fe","Ni","Sn","Pb","H₂","Cu","Ag","Au"];
-const SET3A=new Set(["Li","K","Ca","Na","Mg","Al","Zn","Fe","Ni","Sn","Pb","H","Cu","Ag","Au"]);
+/* CHEM 3A uses Dr. Dan's class list (Ch 17-16 KEY Q2): metals and hydrogen only, Mn and Cr included (2026-12-09). Same order as metalSeries, so answers are unchanged. */
+const metalSeries3A = ["Li","K","Ca","Na","Mg","Al","Mn","Zn","Cr","Fe","Ni","Sn","Pb","H₂","Cu","Ag","Au"];
+const SET3A=new Set(["Li","K","Ca","Na","Mg","Al","Mn","Zn","Cr","Fe","Ni","Sn","Pb","H","Cu","Ag","Au"]);
 const seriesFor=()=>state.course==='3A'?metalSeries3A:metalSeries;
 function activityBank(){return state.course==='3A'?activityQuestions.filter(q=>(q.rxn.match(/[A-Z][a-z]?/g)||[]).every(e=>SET3A.has(e))&&!/^(?:\d+ )?(Li|K|Ca|Na)\(s\)/.test(q.rxn)):activityQuestions} /* 3A leaves out Li, K, Ca, Na metal in water: the textbook says they react with the water itself. */
 
@@ -656,9 +656,11 @@ if(window.ddMath)window.ddMath.config({vars:['n','F','E','Q','K'],delta:'G',coef
 const MF={
  ts:s=>window.ddMath&&s?window.ddMath.ts(s):s,
  line(p){const m=/^log K = /.test(p.replace(/<[^>]*>/g,''))&&p.match(/^(log [^,]*,)( so [\s\S]*)$/);return m?window.ddMath.eq(m[1])+m[2].replace(/^ /,''):p},
+ /* split after each . or ; at the spaces that follow (the old split used a regex lookbehind, which iOS Safari < 16.4 cannot parse) */
+ cut(s){const out=[],re=/[.;]\s+(?=\S)/g;let last=0,m;while((m=re.exec(s))){out.push(s.slice(last,m.index+1));last=re.lastIndex}out.push(s.slice(last));return out},
  disp(s){if(!window.ddMath||!s)return s;const h=window.ddMath.ts(s);const out=[];let run=[];
   const flush=()=>{if(run.length)out.push(window.ddMath.disp(run.join(' ')));run=[]};
-  for(const p of h.split(/(?<=[.;])\s+(?=\S)/)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')},
+  for(const p of MF.cut(h)){const r=MF.line(p);if(r===p)run.push(p);else{flush();out.push(r)}}flush();return out.join(' ')},
  steps:a=>window.ddMath?a.map(x=>/^= <b>[^<]*<\/b> \(/.test(x)?window.ddMath.eq(x.replace(/ \([\s\S]*$/,''))+MF.ts(x.replace(/^[\s\S]*?<\/b>/,'')):/^(?:Δ|E°cell|= )/.test(x)?window.ddMath.eq(window.ddMath.ts(x)).replace(/\)\((?=[^<]*<\/span>)/g,')</span><span class="dd-nw">('):MF.ts(x)).join(' '):a.join(' ')};
 const MFC=()=>state.mode==='cells';
 const isForm=()=>state.mode==='cells'||state.mode==='concepts';
@@ -742,7 +744,7 @@ const PROF_TIPS={
  ox:'Do the easy atoms first (Group 1, Group 2, F, H, O), then solve for the one that is left. The total must equal the charge on the species.',
  roles:'An agent is always a whole reactant species, never a product. The oxidizing agent gets reduced; the reducing agent gets oxidized.',
  concepts:'Say it out loud: LEO the lion goes GER. Loss of Electrons is Oxidation, Gain of Electrons is Reduction.',
- activity:'Find both metals on the chart. A free metal reacts only with the ions of a metal below it.',
+ activity:'Find both metals on the chart. For a reaction to be spontaneous, the oxidation half-reaction must be higher in the list than the reduction: a free metal reacts only with the ions of a metal below it.',
  half:'Electrons lost must equal electrons gained. Multiply the half-reactions before you add them.',
  acid:'Order matters: other atoms first, then H₂O for O, then H⁺ for H, then e⁻ for charge.',
  base:'Balance as if the solution were acidic, then add one OH⁻ for every H⁺ to BOTH sides.',
@@ -752,7 +754,7 @@ const DIRECTIONS={
  ox:'Type a signed oxidation number (like +3, −2 or 0) for each box.',
  roles:'Part 1: oxidation numbers for every species. Part 2: pick what is oxidized, reduced, and the two agents.',
  concepts:'Choose the best answer, then press Check.',
- activity:'Will this reaction happen? Pick an answer, then press Check.',
+ activity:'Is it spontaneous (reaction) or not spontaneous (no reaction)? Pick an answer, then press Check.',
  half:'Work one step at a time. Check locks in a correct step; Continue opens the next one.',
  acid:'Work one step at a time. Check locks in a correct step; Continue opens the next one.',
  base:'Balance in acid first, then switch to basic with OH⁻. Check each step, then Continue.',
@@ -765,9 +767,9 @@ const SLIPS={
  'forgot-ion-charge':'This species is an <b>ion</b>. The oxidation numbers must add up to the ion’s charge, not to zero.',
  'sign-flip':'Right size, wrong sign. Is this atom positive or negative here?',
  'total-not-per-atom':'That is the total for <b>all</b> of those atoms. Divide by the number of atoms to get the oxidation number of each one.',
- 'peroxide-rule':'This is a <b>peroxide</b> (O–O bond, like H₂O₂ or Na₂O₂), so O = −1.',
+ 'peroxide-rule':'Follow the rules in order; the first rule that applies wins. H (+1) and Group 1 metals (+1) rank above O (−2), so here each O must be <b>−1</b> (H₂O₂, Na₂O₂: a peroxide).',
  'of2-exception':'F always wins: F = −1, so O is <b>+2</b> in OF₂.',
- 'hydride-rule':'In a metal hydride (a metal + H, like NaH or CaH₂), H is <b>−1</b>.',
+ 'hydride-rule':'Follow the rules in order; the first rule that applies wins. Group 1 (+1) and Group 2 (+2) rank above H (+1), so in NaH or CaH₂, H must be <b>−1</b>.',
  'pure-element':'An element by itself (like O₂, Na or Cl₂) is always <b>0</b>.',
  'agent-swap':'Swapped! The <b>oxidizing agent</b> is the reactant that gets <b>reduced</b>. The <b>reducing agent</b> is the reactant that gets <b>oxidized</b>.',
  'ox-red-swap':'Reversed. Oxidation number goes <b>up</b> in oxidation (LEO: loss of electrons) and <b>down</b> in reduction (GER: gain of electrons).',
@@ -788,7 +790,7 @@ const SLIPS={
  'activity-backward':'Read the series from the top: a free metal (or halogen) reacts only with the ions of one <b>below</b> it.',
  'below-hydrogen':'Metals below H₂ (Cu, Ag, Hg, Pt, Au) cannot push H₂ out of an acid.',
  'below-hydrogen-3A':'Metals below H₂ (Cu, Ag, Au) cannot push H₂ out of an acid.',
- 'activity-backward-3A':'Read the series from the top: a free metal reacts only with the ions of a metal <b>below</b> it.',
+ 'activity-backward-3A':'Read the series from the top. For a reaction to be spontaneous, the oxidation half-reaction must be higher in the list than the reduction: a free metal reacts only with the ions of a metal <b>below</b> it.',
  'halogen-backward':'Halogens: F₂ > Cl₂ > Br₂ > I₂. A halogen oxidizes only the halide ions <b>below</b> it.',
  'flipped-E-anode':'Don’t flip the anode’s sign before using <b>E°cell = E°cathode − E°anode</b>. Plug in both reduction potentials as listed; the minus sign already reverses the anode. Flipping it too counts the reversal twice.',
  'multiplied-E':'E° does not change with coefficients. <b>Never multiply E°</b>, even when you multiply a half-reaction.',
@@ -955,7 +957,7 @@ function renderQuestion(){clearFeedback();answerBtns(true);$('checkBtn').disable
   else $('questionArea').innerHTML=`<p class="prompt">Assign the oxidation state of <strong>${esc(q.target)}</strong> in ${chem(q.f)}.</p><div class="answer-area">${inputField(field('oxInput','Oxidation state',Number(q.ans),'signed'))}</div>${q.f==='Na₂S₂O₃'?'<p class="notice">Use the average for S. The nonequivalent sulfur atoms have individual states +5 and −1.</p>':''}`}
  else if(isForm()&&q.bench)renderCellBench();
  else if(isForm()){$('questionArea').innerHTML=(MFC()?MF.ts(q.html):q.html)+(state.mode==='cells'?MF.ts('<p class="datasheet"><b>Data sheet:</b> E°cell = E°cathode − E°anode &nbsp;·&nbsp; ΔG° = −nFE° &nbsp;·&nbsp; log K = nE°/0.0592 &nbsp;·&nbsp; E = E° − (0.0592/n) log Q</p>'):'')+'<div class="cell-fields">'+q.fields.map(cellFieldHTML).join('')+'</div>'}
- else{$('questionArea').innerHTML=`<p class="prompt">Will this reaction occur according to the activity series?</p><div class="equation-box">${chem(q.rxn)}</div><div class="option-grid"><button type="button" class="option" data-val="yes" aria-pressed="false">${ico('check')}Reaction occurs</button><button type="button" class="option" data-val="no" aria-pressed="false">${ico('x')}No reaction</button></div>`;$('questionArea').querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(state.complete)return;state.selected=b.dataset.val;$('questionArea').querySelectorAll('.option').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')})})}
+ else{$('questionArea').innerHTML=`<p class="prompt">Is this reaction spontaneous according to the activity series?</p><div class="equation-box">${chem(q.rxn)}</div><div class="option-grid"><button type="button" class="option" data-val="yes" aria-pressed="false">${ico('check')}Spontaneous (reaction occurs)</button><button type="button" class="option" data-val="no" aria-pressed="false">${ico('x')}Not spontaneous (no reaction)</button></div>`;$('questionArea').querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(state.complete)return;state.selected=b.dataset.val;$('questionArea').querySelectorAll('.option').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')})})}
  $('historyPreferences').classList.toggle('hidden',!state.stages.length);$('autoExpandWork').checked=autoExpandWork;updateVideos();if(state.stage>0&&autoExpandWork)requestAnimationFrame(keepCurrentStepInView)}
 function chemNote(s){return esc(s).replace(/Na2O2/g,chem('Na2O2')).replace(/OF2/g,chem('OF2'))}
 function renderHistory(){const el=$('history');if(!el)return;const fields=$('stepFields'),before=fields?.getBoundingClientRect().top;el.innerHTML=state.history.length?'<details class="work-history" '+((autoExpandWork||state.complete)?'open':'')+'><summary>Completed work ('+state.history.length+' steps)</summary><div class="history-steps" tabindex="0" aria-label="Completed steps; scroll to review earlier work">'+state.history.map((h,i)=>`<div class="history-step"><strong>${i+1}. ${esc(h.title)} ${h.assisted?(ico('eye')||'(shown)'):(ico('check')||'✓')}</strong><div>${h.html}</div></div>`).join('')+'</div></details>':'';const steps=el.querySelector('.history-steps');if(steps&&autoExpandWork)steps.scrollTop=steps.scrollHeight;if(autoExpandWork&&before!==undefined&&before>=0&&before<window.innerHeight){const delta=fields.getBoundingClientRect().top-before;if(delta)window.scrollBy({top:delta,behavior:'instant'})}}
@@ -981,7 +983,7 @@ function ddItem(q){const md=state.mode;if(q.bench)return 'cells.bench.'+q.bench.
  if(md==='activity')return 'act.'+ddNorm(q.rxn);
  return md+'.'+(q.reactants||[]).join('+')+'>'+(q.products||[]).join('+')}
 function ddOutcome(q,ok,slip){try{const o={item:ddItem(q).slice(0,40)};if(q.kind==='fact'&&state.mode==='concepts'){const f=CONCEPT_FACTS.find(x=>x[0]===(q.meta||{}).stem);if(f){const ch=[f[1],...f[2]];o.key=0;o.ver=qver(f[0],ch);if(ok)o.pick=0;else if(state.missed){const el=$('cnAns'),i=el?ch.indexOf(el.value):-1;if(i>=0)o.pick=i}return o}}
-  if(state.mode==='activity'&&q.rxn){const ch=['Reaction occurs','No reaction'];o.key=q.yes?0:1;o.ver=qver(q.rxn,ch);if(ok)o.pick=o.key;else if(state.missed&&state.selected)o.pick=state.selected==='yes'?0:1;return o}
+  if(state.mode==='activity'&&q.rxn){const ch=['Spontaneous (reaction occurs)','Not spontaneous (no reaction)'];o.key=q.yes?0:1;o.ver=qver(q.rxn,ch);if(ok)o.pick=o.key;else if(state.missed&&state.selected)o.pick=state.selected==='yes'?0:1;return o}
   o.key=0;o.ver='out1';if(ok)o.pick=0;else if(!state.missed)o.pick=3;else{const root=$('stepFields')||$('questionArea'),els=root?[...root.querySelectorAll('[data-field]')]:[];o.pick=els.length&&els.every(el=>!String(el.value||'').trim())?3:slip==='dg-units'?2:1}return o}catch(e){return {}}}
 function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=modes.find(x=>x.id===state.mode);window.ddTrack(Object.assign({game:'redox',course:state.course,mode:state.quiz?'Skill Check Prep':state.mix?'Mixed':'Practice',topic:m?m.title:state.mode,correct:!!ok,slip:ok?'':(slip||'other')},ddOutcome(q,ok,slip)))}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;updateStats();feedback('bad',slipHTML(slip)+msg)}
@@ -1000,7 +1002,7 @@ function check(){if(state.complete){next();return}if(state.stageDone)return;cons
    miss(slip,q.chart?'Keep the correct states. Fix the marked ones so that (state × atom count) adds up to the species charge.':esc(q.hint));return}
   finishQuestion();const summary=q.chart?Object.entries(q.states).map(([el,n])=>el+' = '+signed(n)).join('; '):q.why;$('feedback').insertAdjacentHTML('beforeend','<br>'+esc(summary));$('questionArea').querySelectorAll('input').forEach(el=>el.readOnly=true)}
  else if(isForm()){const results=checkFields(q.fields);if(!results.every(x=>x.ok)){const rw=results.filter(r=>!r.ok&&r.f.type==='select'&&r.raw).map(r=>qbWhy({skill:'redox.'+(state.mode==='cells'?'galvanic-cells':'concepts'),prompt:q.html+' '+(r.f.label||''),choices:(r.f.opts||[]).map(o=>typeof o==='string'?o:o.value),answer:String(r.f.answer),explain:q.why||''},r.raw)).filter(Boolean);miss(formSlip(q,results),(rw.length?rw.join('<br>'):MFC()?MF.ts(esc(q.hint)):esc(q.hint))+' Correct entries are marked.');return}finishQuestion();$('feedback').insertAdjacentHTML('beforeend','<br>'+(MFC()?MF.disp(esc(q.why)):esc(q.why)));$('questionArea').querySelectorAll('input,select').forEach(el=>{el.disabled=true})}
- else{if(!state.selected){feedback('info','Choose whether the reaction occurs first.');return}if(state.selected!==(q.yes?'yes':'no')){miss(activitySlip(q,state.selected),esc(q.why));return}finishQuestion();$('feedback').insertAdjacentHTML('beforeend','<br>'+chem(q.prod)+' · '+esc(q.why));$('questionArea').querySelectorAll('.option').forEach(el=>el.disabled=true)}}
+ else{if(!state.selected){feedback('info','Choose spontaneous or not spontaneous first.');return}if(state.selected!==(q.yes?'yes':'no')){miss(activitySlip(q,state.selected),esc(q.why));return}finishQuestion();$('feedback').insertAdjacentHTML('beforeend','<br>'+chem(q.prod)+' · '+esc(q.why));$('questionArea').querySelectorAll('.option').forEach(el=>el.disabled=true)}}
 function hint(){if(state.complete||state.stageDone)return;const h=state.stages.length?state.stages[state.stage].hint:state.mode==='ox'?state.q.chart?'Use the oxidation-state rules, including the peroxide and hydride exceptions. Multiply each state by its atom count; the total must equal the species charge.':state.q.hint:isForm()?state.q.hint:'Compare the free element with the element in the ion. Metals higher in the list are more easily oxidized; higher halogens are more easily reduced.';$('hintBox').innerHTML=ico('bulb')+' <b>Hint:</b> '+(MFC()?MF.ts(esc(h)):esc(h))+`<p class="ptip"><b>Professor Tip:</b> ${MFC()?MF.ts(esc(PROF_TIPS[state.mode])):esc(PROF_TIPS[state.mode])}</p>`;$('hintBox').className='hintbox show';leoMood('thinking')}
 function show(){if(state.complete||state.stageDone)return;if(state.q&&state.q.bench){cbShow();return}state.revealed=true;state.revealedStep=true;ddLog(false,'revealed');const q=state.q;let result;if(state.stages.length){const st=state.stages[state.stage];for(const f of st.fields)$(f.id).value=f.type==='signed'?signed(f.answer):f.answer;result=st.result}else if(state.mode==='ox'){if(q.chart){for(const [el,n] of Object.entries(q.states))$('chart-'+el).value=signed(n);result=Object.entries(q.states).map(([el,n])=>el+' = '+signed(n)).join('; ')}else{$('oxInput').value=signed(Number(q.ans));result=esc(q.why)}}else if(isForm()){for(const f of q.fields)$(f.id).value=String(f.answer);result=MFC()?MF.disp(esc(q.why)):esc(q.why)}
  else{state.selected=q.yes?'yes':'no';$('questionArea').querySelectorAll('.option').forEach(b=>{b.classList.toggle('selected',b.dataset.val===state.selected);b.setAttribute('aria-pressed',b.dataset.val===state.selected?'true':'false')});result=chem(q.prod)+' · '+esc(q.why)}feedback('info',ico('eye')+' '+result+`<br><small>This question is now assisted and earns no point. Press ${state.stages.length?'Check step':'Check'} to continue.</small>`)}
