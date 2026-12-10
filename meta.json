@@ -43,7 +43,7 @@
     "CHEM 1B": "OpenStax Chemistry 2e Chapter 17: Electrochemistry"
   },
   "courseScope": {
-    "CHEM 3A": "Oxidation numbers (single atoms and full oxidation-state charts), identify what is oxidized and reduced plus the oxidizing and reducing agents, REDOX Concepts (LEO goes GER, agents, batteries, corrosion), and a metals-only Activity Series (class list with Mn and Cr; Spontaneous / Not spontaneous). No balancing, no galvanic cells.",
+    "CHEM 3A": "Oxidation numbers (single atoms and full oxidation-state charts), taught by Dr. Dan's ranked rule list (follow the first rule that applies; no peroxide/hydride exceptions; LiAlH₄ left out), identify what is oxidized and reduced plus the oxidizing and reducing agents, REDOX Concepts (LEO goes GER, agents, batteries, corrosion), and a metals-only Activity Series (class list with Mn and Cr; Spontaneous / Not spontaneous). No balancing, no galvanic cells.",
     "CHEM 1A": "Everything in CHEM 3A plus the full Activity Series (more metals and the halogens), the half-reaction method, and balancing in acidic and basic solution.",
     "CHEM 1B": "Oxidation numbers and REDOX roles as review, half-reactions, balancing in acidic and basic solution, and Galvanic Cells (CHEM 1B only): anode/cathode, E°cell = E°cathode − E°anode, ΔG° = −nFE°, K, the Nernst equation, cell notation and electron flow."
   },
