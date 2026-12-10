@@ -217,6 +217,7 @@ html.dd-embedded{scroll-padding-top:8px}
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
 /* Per-choice "why" feedback from the shared question bank (itsdrdan.github.io/questionbank/whys.js).
@@ -268,6 +269,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    <div class="leo-row"><img class="leo-mood" id="leoMood" src="assets/mascot/leo-idle.webp" width="64" height="64" alt="" aria-hidden="true"><div class="fb-col"><div class="hintbox" id="hintBox"></div>
    <div class="feedback" id="feedback" role="status" aria-live="polite" tabindex="-1"></div></div></div>
    <div class="next-row"><button type="button" class="btn primary dd-btn hidden" id="continueBtn">Continue to next step <span data-icon="arrow" aria-hidden="true"></span></button><button type="button" class="btn primary dd-btn hidden" id="advanceBtn">Next question <span data-icon="arrow" aria-hidden="true"></span></button></div>
+   <div id="methodSlot"></div>
    <details class="activity-d hidden" id="activityWrap" open><summary><span data-icon="levels" aria-hidden="true"></span>Activity series chart</summary><section id="activityChart" class="activity-chart" aria-label="Activity series chart"></section></details>
   </div>
   <p class="note-small">This game collects anonymous practice stats (no names or student IDs) to help plan new lessons.<br><span class="dd-credit" style="display:inline-block;margin-top:6px"><strong>Game design and chemistry by ItsDrDan.</strong><br>I used AI (Claude by Anthropic) to help write the code, the way I hope you'll use it: as a tool, while checking every answer and understanding the chemistry and math behind it.</span></p>
@@ -1100,8 +1102,16 @@ const LEO_MOOD={good:'correct',bad:'oops',info:'thinking'};let leoHold=0;
 function leoMood(m,hold){if(!hold&&Date.now()<leoHold)return;if(hold)leoHold=Date.now()+hold;const src='assets/mascot/leo-'+m+'.webp';
  [$('leoMood')].forEach(im=>{if(im.getAttribute('src')===src)return;im.setAttribute('src',src);im.classList.remove('pop');void im.offsetWidth;im.classList.add('pop')})}
 ['idle','thinking','correct','oops','victory'].forEach(m=>{const i=new Image();i.src='assets/mascot/leo-'+m+'.webp'});
-function feedback(type,msg){$('feedback').className='feedback '+type;$('feedback').innerHTML=msg;leoMood(LEO_MOOD[type]||'idle')}
-function clearFeedback(){$('feedback').className='feedback';$('feedback').innerHTML='';$('hintBox').className='hintbox';$('hintBox').innerHTML='';leoMood('idle')}
+/* "How we solve it in class" card (shared games/brand/methods.v1.js), picked from the mode (and concept kind). Shown under the question only after a
+   wrong answer, Show answer/step, or the finished question (never before: no answer leaks). A closed <details>, so nothing scrolls. */
+function methodId(q){if(!q)return '';switch(state.mode){case 'ox':return 'redox.oxRules';case 'roles':return 'redox.roles';case 'half':return is3A()?'redox.half3A':'';
+ case 'activity':return /(F|Cl|Br|I)₂/.test(q.rxn||'')?'':'redox.activity';
+ case 'concepts':if(q.kind==='agents')return 'redox.roles';if(q.kind==='multiply')return is3A()?'redox.half3A':'';if(q.kind==='oxnum')return 'redox.oxRules';
+  return /anode|cathode|electrochemical|voltaic|electrolytic|plate|batter|salt bridge|rust|sacrificial|galvaniz|aluminum/i.test((q.meta&&q.meta.stem)||'')?'redox.cells':'redox.roles';}
+ return '';}
+function methodSlot(){const el=$('methodSlot');if(!el)return;const show=!!state.q&&(state.complete||state.revealed||state.missed),id=show&&window.ddMethod?methodId(state.q):'';if(el.dataset.id===id)return;el.dataset.id=id;el.innerHTML=id?ddMethod.html(id):'';}
+function feedback(type,msg){$('feedback').className='feedback '+type;$('feedback').innerHTML=msg;leoMood(LEO_MOOD[type]||'idle');methodSlot()}
+function clearFeedback(){$('feedback').className='feedback';$('feedback').innerHTML='';$('hintBox').className='hintbox';$('hintBox').innerHTML='';leoMood('idle');methodSlot()}
 /* question codes for the class report: item = stable bank key or generator template; concept facts and activity-series yes/no send pick/key/ver, everything else outcome buckets (0 first-try right, 1 wrong, 2 units only, 3 blank or revealed) */
 function qver(stem,choices){let h=2166136261>>>0;const t=String(stem)+'|'+choices.join('|');for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 const ddNorm=t=>String(t).replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/[⁰¹²³⁴-⁹]/g,c=>String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).replace(/⁺/g,'+').replace(/⁻/g,'-').replace(/→ \?/,'').replace(/\s+/g,'');
@@ -1193,7 +1203,7 @@ function init(){/* top bar and play header keep the original Leo-with-sign pictu
   ['#modeGrid','<b>Practice</b>: pick a mode. New? Start with <b>Oxidation Numbers</b>. <b>Mixed practice</b> shuffles every mode.'],
   ['#skillCard','<b>Test yourself</b>: <b>Skill Check Prep</b> is 10 mixed questions from your course, then a study plan.'],
   ['#nextBtn','Want a different question? Tap <b>Skip ↻</b>.'],
-  ['#play .actions','Press <b>Check</b> when you are ready. <b>Hint</b> gives a nudge. <b>Show answer</b> reveals it, but that question earns no point. When you finish, <b>Next question →</b> shows up right under the explanation.'],
+  ['#play .actions','Press <b>Check</b> when you are ready. <b>Hint</b> gives a nudge. <b>Show answer</b> reveals it, but that question earns no point. When you finish, <b>Next question →</b> shows up right under the explanation. Under it, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class.'],
   ['#videoSection','<b>Learn with Dr. Dan</b>: short videos for the mode you are in. Tap to open.']];
  if(window.ddTour)ddTour.init({id:'redox',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted&&!journey.bestQuiz&&!Object.keys(journey.modes||{}).length,auto:()=>{const p=new URLSearchParams(location.search);return !p.get('mode')&&!p.get('bench')},steps:()=>TOUR.filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }
