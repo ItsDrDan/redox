@@ -1,6 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><script>/* Inside a frame (textbook Explore It box): scroll only this game, never the page around it. A scroll made while the frame is still off screen is redone when it comes into view. */(function(){if(window.self===window.top)return;var E=Element.prototype,used=0,pend=null;function go(el,a){var r=el.getBoundingClientRect(),h=innerHeight,b='start',m='auto';if(a===false)b='end';else if(a&&typeof a==='object'){b=a.block||'start';m=a.behavior||'auto';}var d=b==='center'?r.top-(h-r.height)/2:b==='end'?r.bottom-h:b==='nearest'?(r.top<0?r.top:(r.bottom>h?r.bottom-h:0)):r.top,t=Math.max(0,scrollY+d);try{window.scrollTo({top:t,behavior:m});}catch(e){window.scrollTo(0,t);}}E.scrollIntoView=function(a){if(!used)pend=[this,a];go(this,a);};if(E.scrollIntoViewIfNeeded)E.scrollIntoViewIfNeeded=function(){this.scrollIntoView({block:'nearest'});};var F=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){F.call(this,Object.assign({},o||{},{preventScroll:true}));if(!(o&&o.preventScroll))this.scrollIntoView({block:'nearest'});};['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,function(){used=1;pend=null;},{capture:true,passive:true});});if(window.IntersectionObserver)new IntersectionObserver(function(es,io){if(!es[0].isIntersecting)return;io.disconnect();if(pend&&!used){var p=pend;setTimeout(function(){if(!used)go(p[0],p[1]);},60);}}).observe(document.documentElement);})();</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>/* Inside a frame (textbook Explore It box): scroll only this game, never the page around it. A scroll made while the frame is still off screen is redone when it comes into view. */(function(){if(window.self===window.top)return;var E=Element.prototype,used=0,pend=null;function go(el,a){var r=el.getBoundingClientRect(),h=innerHeight,b='start',m='auto';if(a===false)b='end';else if(a&&typeof a==='object'){b=a.block||'start';m=a.behavior||'auto';}var d=b==='center'?r.top-(h-r.height)/2:b==='end'?r.bottom-h:b==='nearest'?(r.top<0?r.top:(r.bottom>h?r.bottom-h:0)):r.top,t=Math.max(0,scrollY+d);try{window.scrollTo({top:t,behavior:m});}catch(e){window.scrollTo(0,t);}}E.scrollIntoView=function(a){if(!used)pend=[this,a];go(this,a);};if(E.scrollIntoViewIfNeeded)E.scrollIntoViewIfNeeded=function(){this.scrollIntoView({block:'nearest'});};var F=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){F.call(this,Object.assign({},o||{},{preventScroll:true}));if(!(o&&o.preventScroll))this.scrollIntoView({block:'nearest'});};['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,function(){used=1;pend=null;},{capture:true,passive:true});});if(window.IntersectionObserver)new IntersectionObserver(function(es,io){if(!es[0].isIntersecting)return;io.disconnect();if(pend&&!used){var p=pend;setTimeout(function(){if(!used)go(p[0],p[1]);},60);}}).observe(document.documentElement);})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LEO Goes GER! • Oxidation &amp; Reduction • ItsDrDan</title>
+<meta property="og:title" content="LEO Goes GER! • Oxidation &amp; Reduction • ItsDrDan">
+<meta property="og:description" content="Oxidation and reduction practice for CHEM 3A, CHEM 1A and CHEM 1B: oxidation numbers, oxidized and reduced, oxidizing and reducing agents, activity series, half-reactions, balancing in acidic and basic solution, and galvanic cells.">
+<meta property="og:image" content="https://itsdrdan.github.io/games/assets/games/redox.webp">
+<meta property="og:image:width" content="192"><meta property="og:image:height" content="187">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Oxidation and reduction practice for CHEM 3A, CHEM 1A and CHEM 1B: oxidation numbers, oxidized and reduced, oxidizing and reducing agents, activity series, half-reactions, balancing in acidic and basic solution, and galvanic cells.">
 <style>
 :root{
@@ -164,10 +169,10 @@ details.section>summary small{display:block;font-family:var(--font);font-weight:
 .chapter-links{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.92rem}.chapter-links a{color:var(--accent-d);font-weight:750}
 
 /* rules dialog */
-dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(760px,calc(100vw - 16px));max-height:90vh}dialog::backdrop{background:#15182b80}
+dialog{border:0;border-radius:18px;box-shadow:0 24px 80px #14173855;padding:0;width:min(760px,calc(100vw - 16px));max-height:90vh;max-height:90dvh}dialog::backdrop{background:#15182b80}
 .modal-head{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head strong{font-family:var(--font-display);font-weight:600;font-size:1.15rem}
 .close-btn{width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:1.2rem}
-.modal-body{overflow:auto;padding:14px 18px;max-height:calc(90vh - 70px)}.modal-body h3{margin:12px 0 6px;font-size:1.05rem}.modal-body h3:first-child{margin-top:0}
+.modal-body{overflow:auto;padding:14px 18px;max-height:calc(90vh - 70px);max-height:calc(90dvh - 70px)}.modal-body h3{margin:12px 0 6px;font-size:1.05rem}.modal-body h3:first-child{margin-top:0}
 .ref-list{margin:0;padding-left:20px;line-height:1.6}.mnemonic{line-height:1.7}
 
 /* toasts + confetti */
@@ -225,6 +230,13 @@ html.dd-embedded{scroll-padding-top:8px}
    qbWhy(item, picked, ctx) returns a short reason the picked wrong choice is wrong, or '' if it can't tell (or is offline). */
 function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picked,ctx)||''):''}catch(e){return ''}}
 </script>
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.topbar{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);margin-left:calc(-1*env(safe-area-inset-left));margin-right:calc(-1*env(safe-area-inset-right))}
+.toasts{right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+/* phone turned sideways (short screen): keep bars from eating the height */
+@media (orientation:landscape) and (max-height:500px){.topbar{position:static}}
+</style>
 </head>
 <body><canvas id="celebrationCanvas" aria-hidden="true" hidden></canvas><div class="toasts" id="toasts" aria-live="polite"></div>
 <header class="topbar"><div class="tb">
